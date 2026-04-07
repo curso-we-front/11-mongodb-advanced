@@ -1,0 +1,22 @@
+{
+  "name": "11-mongodb-advanced",
+  "version": "1.0.0",
+  "description": "Ejercicio avanzado de MongoDB: Aggregations, Populate e Índices",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "indexes": "node src/db/indexes.js",
+    "seed": "node src/db/seed.js",
+    "test": "jest --runInBand --forceExit"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mongoose": "^8.4.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^10.0.0",
+    "supertest": "^7.0.0"
+  }
+}
