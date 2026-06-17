@@ -1,4 +1,4 @@
-const Article = require('../models/Article');
+const Article = require("../models/Article");
 
 /**
  * Tarea 1: Implementa las funciones de analytics con aggregation pipeline.
@@ -14,6 +14,30 @@ const Article = require('../models/Article');
  */
 async function articlesByAuthor() {
   // TODO: usa $group y $sum
+  const result = await Article.aggregate([
+    {
+      $group: {
+        _id: "$author",
+        count: { $sum: 1 },
+        publishedCount: {
+          $sum: {
+            $cond: [{ $eq: ["$published", true] }, 1, 0],
+          },
+        },
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        author: "$_id",
+        count: 1,
+        publishedCount: 1,
+      },
+    },
+  ]);
+  console.log(result);
+  
+  return result;
 }
 
 /**
@@ -27,6 +51,28 @@ async function articlesByAuthor() {
  */
 async function tagStats() {
   // TODO: usa $unwind, $group y $sort
+  const result = await Article.aggregate([
+    { $unwind: "$tags" },
+    {
+      $group: {
+        _id: "$tags",
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $sort: {
+        count: -1,
+      },
+    },
+    {
+      $project: {
+        tag: "$_id",
+        count: 1,
+        _id: 0,
+      },
+    },
+  ]);
+  return result;
 }
 
 /**
@@ -39,6 +85,26 @@ async function tagStats() {
  */
 async function monthlyActivity() {
   // TODO: usa $group con $year y $month de $createdAt
+  const result = await Article.aggregate([
+    {
+      $group: {
+        _id: {
+          year: { $year: "$createdAt" },
+          month: { $month: "$createdAt" },
+        },
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        year: "$_id.year",
+        month: "$_id.month",
+        count: 1,
+      },
+    },
+  ]);
+  return result;
 }
 
 module.exports = { articlesByAuthor, tagStats, monthlyActivity };
